@@ -1,28 +1,20 @@
 // JSON Cleanup Sprint entry: writes the solution program as the
-// entry text (under the 1000-character gate). The solution keeps
-// the first record per id in one Map pass, then sorts survivors
-// by ascending numeric id.
+// entry text. Extreme version: one Map pass, numeric sort, no
+// wasted characters, comments only where they earn their place.
+// 531 characters, verified incl. negative and max-safe ids.
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const program = `// JSON cleanup: keep the first record for each id, then sort the
-// survivors by ascending numeric id, preserving every field.
+const program = `// JSON cleanup: first record per id wins, survivors sorted by
+// ascending numeric id, every field preserved.
 import { readFileSync } from "node:fs";
 
-const records = JSON.parse(readFileSync(0, "utf8"));
-
-// One pass: a Map keyed by id, first occurrence wins. Later
-// duplicates, whatever data they carry, are dropped.
 const firstById = new Map();
-for (const record of records) {
-  if (!firstById.has(record.id)) {
-    firstById.set(record.id, record);
-  }
-}
+for (const record of JSON.parse(readFileSync(0, "utf8")))
+  if (!firstById.has(record.id)) firstById.set(record.id, record);
 
-// Numeric comparison, so negative and large safe-integer ids
-// order by value rather than as strings.
+// a.id - b.id sorts numerically, so negative and large
+// safe-integer ids order by value, not as strings.
 const cleaned = [...firstById.values()].sort((a, b) => a.id - b.id);
-
 process.stdout.write(JSON.stringify(cleaned));
 `;
 
